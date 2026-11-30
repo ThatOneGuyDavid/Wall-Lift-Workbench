@@ -20,12 +20,14 @@ A plywood-topped garage workbench that folds vertically against the wall. A hing
 
 Rollers guide the wall-side edge in two vertical tracks. A pair of cables lifts that edge while a second pair runs through ceiling-mounted swivel blocks to the room-side tips. The two pairs wind in opposite directions on drums fixed to the same spindle. A 48-tooth motor pulley drives the integral 80-tooth drum pulley. Six swivel blocks hang from four ceiling eyebolts. At the 33-inch working height, each tip cable has about 2⅜ inches of slack.
 
-## Drum cable terminations
+## Take-up drum
+
+The drum viewer includes the complete rotor, a full-length section through the shaft bore and bearing seats, and the two-sided cable-pocket detail.
 
 Each cable enters through a radiused passage, loops back through a double-barrel crimp sleeve, and seats in a recessed oblong pocket. The two rail-cable pockets open on opposing faces of the section.
 
-[![Drawing of both drum faces showing the cable loops and seated crimp sleeves](docs/drum-terminations.png)](https://thatoneguydavid.github.io/Wall-Lift-Workbench/cutaway.html)
+[![Drawing of both drum faces showing the cable loops and seated crimp sleeves](docs/drum-terminations.png)](https://thatoneguydavid.github.io/Wall-Lift-Workbench/cutaway.html#pockets)
 
-[Rotate the drum cutaway in 3D](https://thatoneguydavid.github.io/Wall-Lift-Workbench/cutaway.html)
+[Explore the three drum views](https://thatoneguydavid.github.io/Wall-Lift-Workbench/cutaway.html)
 
 CAD motion study. Travel and clearances have been checked in the model. Load capacity, braking and ceiling anchorage have not been evaluated.

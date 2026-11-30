@@ -28,18 +28,22 @@ async function openWorkbench() {
     document.querySelector('#hint').textContent = 'Drag to orbit · Pinch to zoom · Two fingers to pan';
   }
 
-  const asset = cutaway ? './drum-anchor-cutaway.glb' : './workbench.glb';
-  const {scene: model, animations} = await new GLTFLoader().loadAsync(asset);
-  scene.add(model);
+  const loader = new GLTFLoader();
+  const drumViews = {
+    full: {asset:'./drum-full.glb', scale:1, direction:[1,.55,.8]},
+    section: {asset:'./drum-section.glb', scale:1, direction:[.65,-1,.75]},
+    pockets: {asset:'./drum-anchor-cutaway.glb', scale:.001, direction:[.08,.05,-1]}
+  };
+  let model, animations;
+  const selector = document.querySelector('#drum-view');
   if (cutaway) {
-    model.scale.setScalar(0.001);
-    controls.minDistance = 0.025;
-    model.traverse(part => {
-      if (part.isMesh) part.material.metalness = 0.15;
-    });
-    camera.add(new THREE.DirectionalLight(0xffffff, 1.5));
+    controls.minDistance = .015;
+    camera.near = .0005;
+    camera.add(new THREE.DirectionalLight(0xffffff,1.5));
     scene.add(camera);
   } else {
+    ({scene:model, animations} = await loader.loadAsync('./workbench.glb'));
+    scene.add(model);
     const clip = animations[0];
     if (!clip?.duration) throw new Error('Missing workbench animation');
     const mixer = new THREE.AnimationMixer(model);
@@ -64,14 +68,19 @@ async function openWorkbench() {
   }
 
   // Frame the actual garage geometry in both wide and narrow viewports.
-  const bounds = new THREE.Box3().setFromObject(model);
-  const center = bounds.getCenter(new THREE.Vector3());
-  const direction = cutaway ? new THREE.Vector3(0.08, 0.05, -1).normalize() : new THREE.Vector3(-0.72, 0.47, 1).normalize();
-  controls.target.copy(center);
-  camera.position.copy(center).add(direction);
-  camera.lookAt(center);
-  camera.updateMatrixWorld();
-  const inverse = camera.quaternion.clone().invert();
+  let bounds, center, direction, inverse, previousFit;
+  function frame(vector) {
+    bounds = new THREE.Box3().setFromObject(model);
+    center = bounds.getCenter(new THREE.Vector3());
+    direction = new THREE.Vector3(...vector).normalize();
+    controls.target.copy(center);
+    camera.position.copy(center).add(direction);
+    camera.lookAt(center);
+    camera.updateMatrixWorld();
+    inverse = camera.quaternion.clone().invert();
+    previousFit = undefined;
+    resize();
+  }
   function fittedDistance(aspect) {
     const slope = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     let distance = 0;
@@ -85,8 +94,8 @@ async function openWorkbench() {
     }
     return distance * 1.04;
   }
-  let previousFit;
   function resize() {
+    if (!bounds) return;
     const {width,height} = canvas.getBoundingClientRect();
     if (!width || !height) return;
     camera.aspect = width / height;
@@ -100,8 +109,38 @@ async function openWorkbench() {
     render();
   }
   new ResizeObserver(resize).observe(canvas);
-  resize();
-  status.hidden = true;
+  if (cutaway) {
+    const cache = new Map();
+    let revision = 0;
+    async function selectDrum() {
+      const token = ++revision;
+      const choice = drumViews[selector.value];
+      status.textContent = 'Loading drum…';
+      status.hidden = false;
+      try {
+        if (!cache.has(choice.asset)) cache.set(choice.asset,loader.loadAsync(choice.asset));
+        const gltf = await cache.get(choice.asset);
+        if (token !== revision) return;
+        if (model) scene.remove(model);
+        model = gltf.scene;
+        model.scale.setScalar(choice.scale);
+        model.traverse(part => { if (part.isMesh) part.material.metalness = .15; });
+        scene.add(model);
+        frame(choice.direction);
+        status.hidden = true;
+      } catch (error) {
+        cache.delete(choice.asset);
+        if (token === revision) status.textContent = 'Could not load this drum view. Select it again to retry.';
+        console.error(error);
+      }
+    }
+    selector.addEventListener('change',selectDrum);
+    if (location.hash === '#pockets') selector.value = 'pockets';
+    await selectDrum();
+  } else {
+    frame([-.72,.47,1]);
+    status.hidden = true;
+  }
 }
 openWorkbench().catch(error => {
   console.error(error);

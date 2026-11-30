@@ -27,12 +27,13 @@ input{width:100%;accent-color:var(--accent);margin:0;cursor:pointer;height:26px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:720px){header{align-items:start;flex-direction:column;gap:.35rem}footer{grid-template-columns:1fr;gap:.4rem}.position{flex-direction:row;justify-content:space-between}.hint{text-align:center;font-size:.75rem;margin-top:.25rem}}
 header a,footer a{color:var(--accent)}
+select{font:inherit;padding:.4rem;background:var(--panel);color:var(--text)}
 </style>
 </head>
 <body data-model="cutaway"><main>
-<header><h1>Drum cable terminations</h1><p><a href="./">Workbench motion</a></p></header>
-<div class="stage"><canvas aria-label="Two-sided cable drum section"></canvas><div class="status" id="status" role="status">Loading drum section…</div></div>
+<header><h1>Take-up drum</h1><p><a href="./">Workbench motion</a></p></header>
+<div class="stage"><canvas aria-label="Rotatable take-up drum"></canvas><div class="status" id="status" role="status">Loading drum section…</div></div>
 <footer>
-<div style="grid-column:span 2">Rotate the section to see the loop and crimp sleeve on each face.</div>
+<label for="drum-view">Drum view</label><select id="drum-view"><option value="full">Full drum</option><option value="section">Full-length cross section</option><option value="pockets">Cable pockets</option></select>
 <p class="hint" id="hint">Drag to orbit · Scroll to zoom<br>Right-drag to pan</p>
 </footer></main><script defer src="./viewer.bundle.js"></script></body></html>
